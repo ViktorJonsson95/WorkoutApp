@@ -1,0 +1,10 @@
+{
+  "name": "10 Minutes",
+  "short_name": "10 Minutes",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#f6f7ef",
+  "background_color": "#f6f7ef",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
