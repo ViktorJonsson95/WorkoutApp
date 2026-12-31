@@ -1,5 +1,5 @@
 import { moves } from "./cardio.ts";
-export const titles = ["Styrka A", "Styrka B", "Kondition", "Stretching"];
+export const titles = ["Styrka A", "Styrka B", "Kondition", "Stretching", "Bål"];
 export const names = [
   "Uppvärmning",
   "Goblet squat",
@@ -28,6 +28,7 @@ export const names = [
   "Snabba fötter",
   "Framåtspark med slag",
   ...moves.map((m) => m[0]),
+  "Dead bug", "Sidoplanka", "Höftlyft", "Bird dog",
 ];
 // Keep the original exercise IDs and schedule for historical exports.
 export const cardioV1to3 = [8, 9, 10, 11, 12, 13, 14, 15, 16];
@@ -36,14 +37,31 @@ export const plans = [
   [5, 6, 7, 5, 6, 7, 5, 6, 7],
   [8, 9, 10, 23, 12, 24, 25, 15, 16],
   [17, 18, 18, 19, 19, 20, 21, 22],
+  [52, 35, 53, 53, 54, 55, 49],
+];
+// Use existing animations, but keep the warm-up as exercise 0 in the log.
+export const warmups = [
+  [29, 26, 36],
+  [26, 29, 37],
+  [40, 33, 26],
 ];
 export type Step = {
+  warmupMove?: number;
   id: number;
   seconds: number;
   label: string;
   rest?: boolean;
 };
 export function sequence(p: number, order = plans[p]): Step[] {
+  if (p === 4)
+    return order.flatMap((id, i) => [
+      ...(i ? [{ id, seconds: 5, label: "Byt position", rest: true }] : []),
+      {
+        id,
+        seconds: [45, 45, 30, 30, 45, 45, 30][i],
+        label: id === 53 ? (i === 2 ? "Vänster" : "Höger") : "Arbete",
+      },
+    ]);
   if (p === 3)
     return order.map((id, i) => ({
       id,
@@ -53,7 +71,9 @@ export function sequence(p: number, order = plans[p]): Step[] {
         "Stretching",
     }));
   return [
-    { id: 0, seconds: 60, label: "Gå på stället" },
+    ...warmups[p].map((warmupMove, i) => ({
+      id: 0, warmupMove, seconds: 20, label: `Uppvärmning · ${i + 1}/3`,
+    })),
     ...order.flatMap((id, i) => [
       ...(i > 0 ? [{ id, seconds: 20, label: "Vila", rest: true }] : []),
       ...(id === 3 || id === 44
@@ -127,7 +147,9 @@ export function recordSets(
     }
     const parts = [step];
     // Consecutive sides form one set before the next recovery.
-    if (plan !== 3 && step.id !== 0) {
+    if (step.id === 0) {
+      while (steps[i + 1]?.id === 0) parts.push(steps[++i]);
+    } else if (plan !== 3) {
       while (steps[i + 1] && !steps[i + 1].rest) parts.push(steps[++i]);
     }
     const plannedSeconds = parts.reduce((sum, s) => sum + s.seconds, 0);
@@ -155,7 +177,7 @@ export function recordSets(
           : "aborted",
     };
     if (
-      parts.length > 1 ||
+      (step.id !== 0 && parts.length > 1) ||
       step.label === "Vänster" ||
       step.label === "Höger"
     ) {

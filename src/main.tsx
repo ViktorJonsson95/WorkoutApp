@@ -30,6 +30,7 @@ import {
   titles,
   plans,
   sequence,
+  warmups,
   locate,
   nextPlan,
 } from "./plan.ts";
@@ -88,6 +89,10 @@ const tips = [
   "Böj knäna lätt. Trampa snabbt på stället med korta, tysta steg och pumpa med armarna.",
   "Sparka lågt framåt och slå med motsatt hand. Sätt ner foten och växla sida.",
   ...moves.map((m) => m[1]),
+  "Ligg på rygg. Sträck långsamt ut motsatt arm och ben. Växla sida.",
+  "Stöd på underarmen med armbågen under axeln. Håll höften uppe.",
+  "Tryck fötterna mot golvet. Lyft höften och sänk långsamt.",
+  "Stå på alla fyra. Sträck ut motsatt arm och ben. Växla sida.",
 ];
 let audio: AudioContext | undefined;
 const duration = (plan: number, order = plans[plan]) =>
@@ -214,7 +219,8 @@ function App({ saved }: { saved: Data }) {
     choose(data.next);
     go("home");
   }
-  const cue = now && stretchCue(now.step.id, now.step.label, tips[now.step.id]);
+  const move = now?.step.warmupMove ?? now?.step.id ?? 0;
+  const cue = now && stretchCue(move, now.step.label, tips[move]);
   const rows = [...new Set(order)];
   return (
     <main>
@@ -313,7 +319,9 @@ function App({ saved }: { saved: Data }) {
                   <ChevronDown />
                 </summary>
                 {durations[id] && <Demo id={id} />}
-                <p>{tips[id]}</p>
+                {id === 0 ? (
+                  <p>Lugnt tempo, 20 s per rörelse. {warmups[p].map(n => names[n]).join(" → ")}</p>
+                ) : <p>{tips[id]}</p>}
               </details>
             ))}
           </section>
@@ -329,6 +337,7 @@ function App({ saved }: { saved: Data }) {
                   names[a].localeCompare(names[b], "sv"),
                 ),
               },
+              { label: "Bål", ids: [...new Set(plans[4])] },
               { label: "Stretching", ids: [17, 18, 19, 20, 21, 22] },
             ].map(({ label, ids }) => (
               <details key={label} className="category" name="exercise-group">
@@ -353,7 +362,7 @@ function App({ saved }: { saved: Data }) {
             </summary>
             {sequence(p, order).map((s, i) => (
               <p key={i}>
-                {s.rest ? s.label : names[s.id] + " · " + s.label} · {s.seconds}{" "}
+                {s.rest ? s.label : names[s.warmupMove ?? s.id] + " · " + s.label} · {s.seconds}{" "}
                 s
               </p>
             ))}
@@ -377,22 +386,22 @@ function App({ saved }: { saved: Data }) {
               <>
                 <p className="upNext">Nästa övning</p>
                 <h3>{names[now.step.id]}</h3>
-                <p>{now.next?.label === "Vänster" ? "Börja på vänster sida" : tips[now.step.id]}</p>
+                <p>{now.step.id === 53 ? now.next?.label + " sida" : now.next?.label === "Vänster" ? "Börja på vänster sida" : tips[now.step.id]}</p>
               </>
             ) : (
               <>
-                {durations[now.step.id] ? (
+                {durations[move] ? (
                   <Demo
                     key={now.index}
-                    id={now.step.id}
+                    id={move}
                     active={running}
                     right={cue?.right}
                   />
                 ) : (
-                  <Pose id={now.step.id} />
+                  <Pose id={move} />
                 )}
-                <h3>{names[now.step.id]}</h3>
-                <p>{cue?.tip}</p>
+                <h3>{names[move]}</h3>
+                <p>{now.step.warmupMove ? "Ta det lugnt. " : ""}{cue?.tip}</p>
               </>
             )}
           </div>
@@ -471,7 +480,11 @@ function App({ saved }: { saved: Data }) {
           {p !== 3 && (
             <>
               <h3>Vill du fortsätta?</h3>
-              {[...(group.length === 1 ? [p === 2 ? 0 : 2] : []), 3].map(
+              {[
+                ...(group.length === 1 ? [p === 2 ? 0 : 2] : []),
+                ...(p === 4 ? [] : [4]),
+                3,
+              ].map(
                 (i) => (
                   <button
                     className="option"
@@ -543,7 +556,7 @@ function App({ saved }: { saved: Data }) {
                 JSON.stringify(
                   {
                     ...data,
-                    plans: [plans[0], plans[1], cardio, plans[3]],
+                    plans: [plans[0], plans[1], cardio, plans[3], plans[4]],
                     names,
                     cardioV1to3,
                     cardioV4: plans[2],

@@ -16,6 +16,27 @@ test("Passlängder", () =>
     );
     assert.equal(locate(p, n), undefined);
   }));
+test("Uppvärmningen varierar men loggas som ett enda set", () => {
+  const routines = new Set<string>();
+  for (const p of [0, 1, 2]) {
+    const moves = [0, 20, 40].map(time => {
+      const now = locate(p, time)!;
+      assert.equal(now.left, 20);
+      assert.equal(now.canRest, false);
+      assert.ok(now.step.warmupMove && names[now.step.warmupMove]);
+      return now.step.warmupMove;
+    });
+    assert.equal(new Set(moves).size, 3);
+    routines.add(moves.join());
+    assert.equal(recordSets(p, 43)[0].workSeconds, 43);
+    const sets = recordSets(p, 60);
+    assert.equal(sets.length, 1);
+    assert.equal(sets[0].exerciseId, 0);
+    assert.equal(sets[0].workSeconds, 60);
+    assert.equal(sets[0].sides, undefined);
+  }
+  assert.equal(routines.size, 3);
+});
 test("Sidbyte och utfall", () => {
   assert.equal(locate(0, 200)?.step.label, "Höger");
   assert.equal(locate(0, 240)?.step.id, 4);
@@ -97,11 +118,11 @@ test("Avbrott räknar bara påbörjade set och exkluderar vila", () => {
   assert.equal(last.workSeconds, 13);
   assert.equal(last.status, "aborted");
   assert.equal(
-    recordSets(0, 151, [{ at: 135, recovery: 4 }]).at(-1)?.workSeconds,
+    recordSets(0, 151, [{ at: 135, recovery: locate(0, 120)!.recovery }]).at(-1)?.workSeconds,
     15,
   );
   assert.equal(
-    recordSets(0, 120, [{ at: 120, recovery: 4 }]).at(-1)?.workSeconds,
+    recordSets(0, 120, [{ at: 120, recovery: locate(0, 120)!.recovery }]).at(-1)?.workSeconds,
     0,
   );
 });
@@ -220,4 +241,24 @@ test("Utfall byter sida och tidig vila loggas på rätt övning", () => {
     set.sides?.map((s) => s.workSeconds),
     [20, 5],
   );
+});
+
+test("Bål: fem minuter med sex byten och två separata sidoplankor", () => {
+  const steps = sequence(4);
+  assert.deepEqual(steps.filter(s => s.rest).map(s => s.seconds), Array(6).fill(5));
+  assert.equal(locate(4, 100)?.step.label, "Vänster");
+  assert.equal(locate(4, 130)?.next?.label, "Höger");
+  assert.equal(locate(4, 135)?.step.label, "Höger");
+  assert.equal(locate(4, 299)?.left, 1);
+  assert.equal(locate(4, 300), undefined);
+  const sets = recordSets(4, 300);
+  assert.deepEqual(sets.map(s => s.exerciseName), [
+    "Dead bug", "Planka", "Sidoplanka", "Sidoplanka", "Höftlyft", "Bird dog", "Cykelcrunch",
+  ]);
+  assert.deepEqual(sets.map(s => s.workSeconds), [45, 45, 30, 30, 45, 45, 30]);
+  assert.equal(sets[3].sides?.[0].side, "Höger");
+  assert.equal(recordSets(4, 145).at(-1)?.workSeconds, 10);
+  const recovery = locate(4, 110)!.recovery;
+  assert.equal(locate(4, 110, recovery)?.left, 25);
+  assert.equal(recordSets(4, 300, [{ at: 110, recovery }])[2].workSeconds, 10);
 });

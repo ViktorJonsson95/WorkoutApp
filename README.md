@@ -10,9 +10,11 @@
 
 Appen föreslår nästa pass i turordningen **Styrka A → Styrka B → Kondition**. Du kan också välja pass själv.
 
-1. Börja med en minuts uppvärmning.
+1. Börja med tre lugna rörelser à 20 sekunder. Uppvärmningen varierar mellan Styrka A, Styrka B och Kondition.
 2. Följ nio intervaller med 40 sekunders arbete och 20 sekunders vila mellan intervallerna. Under vilan ser du nästa övning. Passet slutar direkt efter sista arbetsintervallet. Du kan gå till vila tidigare om du behöver det.
-3. Betygsätt passet och avsluta eller fortsätt med ett extrapass eller fem minuters stretching.
+3. Betygsätt passet och avsluta eller fortsätt med ett extrapass, Bål eller Stretching.
+
+**Bål · 5 minuter** innehåller dead bug, planka, sidoplanka på båda sidor, höftlyft, bird dog och cykelcrunch. Du har fem sekunder mellan övningarna för att byta position. Efteråt kan du välja fem minuters stretching.
 
 I konditionspassen varierar övningarna mellan passen. Övningsbiblioteket visar rörelserna med animationer och korta svenska instruktioner.
 

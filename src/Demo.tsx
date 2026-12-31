@@ -9,6 +9,7 @@ import { rotation } from "./cardio";
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import {
+  corePose,
   hold,
   hipFlexor,
   figureFour,
@@ -602,7 +603,31 @@ function cardioView(id: number, t: number) {
   );
 }
 
+function coreView(id: number, t: number) {
+  const { hip, shoulder, angle, front, back } = corePose(id, t);
+  const foot = id === 52 ? -1.15 : id === 55 ? 0.48 : 0;
+  return (
+    <g>
+      {mat(134)}
+      {leg(back, true)}
+      {shoe(back.ankle, foot)}
+      {arm(back, true)}
+      {head(shoulder, id === 55 ? -1.95 : angle, id === 53)}
+      {trunk(hip, shoulder, angle)}
+      {leg(front)}
+      {shoe(front.ankle, foot)}
+      {arm(front)}
+    </g>
+  );
+}
+
 export function Frame({ id, t }: { id: number; t: number }) {
+  if (id >= 52 && id <= 55)
+    return (
+      <svg viewBox="0 14 244 136" role="img" aria-label={names[id]}>
+        {coreView(id, t)}
+      </svg>
+    );
   return (
     <svg
       viewBox={

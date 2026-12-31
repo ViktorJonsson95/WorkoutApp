@@ -50,6 +50,10 @@ export const durations: Record<number, number> = {
   49: 2600,
   50: 4100,
   51: 2500,
+  52: 6800,
+  53: 4000,
+  54: 3800,
+  55: 7200,
   17: 8000,
   18: 8500,
   19: 8000,
@@ -248,7 +252,9 @@ export function wallArms(t: number, side: number) {
 
 export function stretchCue(id: number, label: string, tip: string) {
   const side = label.toLowerCase();
-  const right = (id === 18 || id === 19 || id === 44) && label === "Höger";
+  const right = (id === 18 || id === 19 || id === 53 || id === 44) && label === "Höger";
+  if (id === 53)
+    return { right, tip: "Stöd på " + side + " underarm. Håll höften uppe." };
   if (id === 44)
     return {
       right,
@@ -268,4 +274,42 @@ export function stretchCue(id: number, label: string, tip: string) {
       tip: "Ha " + side + " knä i golvet. För höften lätt framåt.",
     };
   return { right, tip };
+}
+
+// Side views. Each half-cycle extends an arm and the opposite leg.
+export function corePose(id: number, t: number) {
+  const pulse = ease(t);
+  const reach = (far: boolean) =>
+    (t < 0.5) === far ? ease(t * 2) : 0;
+  const shoulder: Point = id === 55 ? [110, 75] : id === 53 ? [64, 94] : [62, 121];
+  const angle = id === 54 ? -Math.PI / 2 - 0.57 * pulse
+    : id === 53 ? -1.37 + 0.012 * pulse : -Math.PI / 2;
+  const hip = along(shoulder, -58, angle);
+  function limbs(far: boolean) {
+    const a = reach(far), b = reach(!far);
+    let elbow: Point, wrist: Point, knee: Point, ankle: Point;
+    if (id === 52) {
+      elbow = along(shoulder, 30, -1.42 * a);
+      wrist = along(elbow, 30, -1.42 * a);
+      knee = along(hip, 41, 1.32 * b);
+      ankle = along(knee, 41, Math.PI / 2 - 0.18 * b);
+    } else if (id === 53) {
+      elbow = far ? offset(shoulder, 0, 35) : offset(shoulder, 28, 1);
+      wrist = far ? offset(elbow, -32, 0) : offset(hip, 0, -6);
+      ankle = [207, 123];
+      knee = [(hip[0] + ankle[0]) / 2, (hip[1] + ankle[1]) / 2 + (far ? 3 : -2)];
+    } else if (id === 54) {
+      elbow = offset(shoulder, 27, 7);
+      wrist = offset(shoulder, 55, 8);
+      ankle = [188, 124];
+      knee = joint(hip, ankle, 46, -1);
+    } else {
+      elbow = along(shoulder, 27, -Math.PI + a * Math.PI / 2);
+      wrist = along(elbow, 27, -Math.PI + a * Math.PI / 2);
+      knee = along(hip, 48, Math.PI - b * Math.PI / 2);
+      ankle = offset(knee, 41, 0);
+    }
+    return { shoulder, elbow, wrist, hip, knee, ankle };
+  }
+  return { hip, shoulder, angle, front: limbs(false), back: limbs(true) };
 }

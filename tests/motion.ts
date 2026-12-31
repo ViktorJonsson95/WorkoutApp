@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { push, squat, jack, type Point } from "../src/motion.ts";
+import { corePose, push, squat, jack, type Point } from "../src/motion.ts";
 const distance = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 function close(a: number, b: number) {
   assert.ok(Math.abs(a - b) < 0.00001);
@@ -147,4 +147,23 @@ test("Stödpunkter ligger kvar under stretchningen", () => {
       close(distance(elbow, wrist), 31);
     }
   }
+});
+
+test("Bålövningarnas rörelser loopar och behåller stödpunkterna", () => {
+  for (const id of [52, 53, 54, 55]) {
+    assert.deepEqual(corePose(id, 0), corePose(id, 1));
+    for (let i = 0; i <= 100; i++) {
+      const pose = corePose(id, i / 100);
+      close(distance(pose.hip, pose.shoulder), 58);
+      if (id === 54) {
+        close(distance(pose.hip, pose.front.knee), 46);
+        assert.deepEqual(pose.front.ankle, [188, 124]);
+      }
+      if (id === 55) {
+        assert.equal(Math.max(pose.front.wrist[1], pose.back.wrist[1]), 129);
+        assert.equal(Math.max(pose.front.knee[1], pose.back.knee[1]), 123);
+      }
+    }
+  }
+  assert.equal(stretchCue(53, "Höger", "").right, true);
 });
