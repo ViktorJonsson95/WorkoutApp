@@ -90,6 +90,9 @@ const tips = [
   ...moves.map((m) => m[1]),
 ];
 let audio: AudioContext | undefined;
+const duration = (plan: number, order = plans[plan]) =>
+  sequence(plan, order).reduce((sum, step) => sum + step.seconds, 0);
+
 function App({ saved }: { saved: Data }) {
   const [data, set] = useState(saved),
     [page, go] = useState("home"),
@@ -138,7 +141,7 @@ function App({ saved }: { saved: Data }) {
     play(true);
     go("active");
   }
-  const total = p === 3 ? 300 : 600,
+  const total = useMemo(() => duration(p, order), [p, order]),
     now = locate(p, time, run?.earlyRests?.at(-1)?.recovery, order);
   function finish(complete: boolean) {
     if (!run) return;
@@ -264,7 +267,7 @@ function App({ saved }: { saved: Data }) {
               <h2>{titles[p]}</h2>
               <div className="meta">
                 <Timer />
-                10 min <Repeat2 />
+                {clock(total)} <Repeat2 />
                 {p === 2 ? "9 intervaller" : "3 varv"}
               </div>
             </div>
@@ -372,24 +375,9 @@ function App({ saved }: { saved: Data }) {
             <div className="clock">{clock(now.left)}</div>
             {now.step.rest ? (
               <>
-                <svg role="img" aria-label="Vila" viewBox="0 0 160 120">
-                  <circle cx="80" cy="60" r="54" fill="#b9dfdf" />
-                  <circle cx="80" cy="60" r="41" fill="#effbf8" />
-                  <Wind
-                    x={50}
-                    y={30}
-                    width={60}
-                    height={60}
-                    style={{ width: 60, height: 60 }}
-                    strokeWidth={1.6}
-                  />
-                </svg>
-                <h3>Vila</h3>
-                <p>
-                  {now.next
-                    ? "Nästa övning · " + names[now.next.id]
-                    : "Passet är snart klart"}
-                </p>
+                <p className="upNext">Nästa övning</p>
+                <h3>{names[now.step.id]}</h3>
+                <p>{now.next?.label === "Vänster" ? "Börja på vänster sida" : tips[now.step.id]}</p>
               </>
             ) : (
               <>
@@ -453,7 +441,7 @@ function App({ saved }: { saved: Data }) {
             <Check /> Passet klart!
           </h1>
           <p>
-            {group.reduce((a, r) => a + r.seconds, 0) / 60} minuter genomförda
+            Total tid · {clock(group.reduce((a, r) => a + r.seconds, 0))}
           </p>
           <section className="list pad">
             <h3>Hur kändes passet?</h3>
@@ -491,7 +479,7 @@ function App({ saved }: { saved: Data }) {
                     onClick={() => start(i, true)}
                   >
                     {i === 3 ? <Wind /> : <Play />}
-                    {titles[i]} · {i === 3 ? 5 : 10} min
+                    {titles[i]} · {clock(duration(i, orderFor(i)))}
                   </button>
                 ),
               )}

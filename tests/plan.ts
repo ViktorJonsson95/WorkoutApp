@@ -9,7 +9,7 @@ import {
   nextPlan,
 } from "../src/plan.ts";
 test("Passlängder", () =>
-  [600, 600, 600, 300].forEach((n, p) => {
+  [580, 580, 580, 300].forEach((n, p) => {
     assert.equal(
       sequence(p).reduce((a, s) => a + s.seconds, 0),
       n,
@@ -45,14 +45,28 @@ test("Avsluta armhävningar efter 15 sekunder och vila 25 + 20 sekunder", () => 
   assert.equal(rest(180).canRest, true);
   assert.equal(rest(315).step.id, 2);
 });
-test("Tidig vila täcker båda sidorna vid rodd och sista vilan", () => {
+test("Tidig vila täcker båda sidorna vid rodd", () => {
   const target = locate(0, 190)!.recovery;
   assert.equal(locate(0, 190, target)?.left, 50);
   assert.equal(locate(0, 210, target)?.step.rest, true);
   assert.equal(locate(0, 240, target)?.step.id, 4);
-  const end = locate(0, 550)!.recovery;
-  assert.equal(locate(0, 550, end)?.next, undefined);
-  assert.equal(locate(0, 600, end), undefined);
+  assert.equal(locate(0, 210, target)?.next?.id, 4);
+});
+test("Sista setet avslutar passet direkt utan vila", () => {
+  for (const p of [0, 1, 2]) {
+    const rests = sequence(p).filter(step => step.rest);
+    assert.equal(rests.length, 8);
+    for (let i = 0; i < rests.length; i++) {
+      const now = locate(p, 100 + 60 * i)!;
+      assert.equal(now.step.id, now.next?.id);
+      assert.equal(now.left, 20);
+    }
+    assert.equal(locate(p, 540)?.canRest, false);
+    assert.equal(locate(p, 579)?.left, 1);
+    assert.equal(locate(p, 579)?.next, undefined);
+    assert.equal(locate(p, 580), undefined);
+  }
+  assert.equal(locate(0, 560)?.step.label, "Höger");
 });
 test("Knappen visas bara under arbetsset", () => {
   assert.equal(locate(0, 10)?.canRest, false);
@@ -65,7 +79,7 @@ test("Armhävningar lagras som tre individuella set även vid tidig vila", () =>
     recovery: locate(0, at)!.recovery,
   }));
   const saved = JSON.parse(
-    JSON.stringify(recordSets(0, 600, rests)),
+    JSON.stringify(recordSets(0, 580, rests)),
   ) as ReturnType<typeof recordSets>;
   const push = saved.filter((s) => s.exerciseId === 2);
   assert.deepEqual(
@@ -93,7 +107,7 @@ test("Avbrott räknar bara påbörjade set och exkluderar vila", () => {
 });
 test("Rodd sparar båda sidor i ett set", () => {
   for (const at of [190, 210]) {
-    const row = recordSets(0, 600, [
+    const row = recordSets(0, 580, [
       { at, recovery: locate(0, at)!.recovery },
     ]).filter((s) => s.exerciseId === 3);
     assert.equal(row.length, 3);
@@ -106,7 +120,7 @@ test("Rodd sparar båda sidor i ett set", () => {
 });
 test("Alla pass loggar arbete inklusive uppvärmning utan intervallvilan", () => {
   for (const p of [0, 1, 2, 3]) {
-    const sets = recordSets(p, p === 3 ? 300 : 600);
+    const sets = recordSets(p, p === 3 ? 300 : 580);
     assert.equal(
       sets.reduce((n, s) => n + s.workSeconds, 0),
       p === 3 ? 300 : 420,
@@ -115,7 +129,7 @@ test("Alla pass loggar arbete inklusive uppvärmning utan intervallvilan", () =>
   }
 });
 test("Kondition v4 har tre nya intervaller med egna logg-ID:n", () => {
-  const sets = recordSets(2, 600).slice(1);
+  const sets = recordSets(2, 580).slice(1);
   assert.deepEqual(
     sets.map((s) => s.exerciseId),
     [8, 9, 10, 23, 12, 24, 25, 15, 16],
@@ -159,8 +173,8 @@ test("Hela rotationen utan överlapp mellan intilliggande pass", () => {
     const order = cardioPlan(n);
     assert.equal(new Set(order).size, 9);
     assert.ok(order.every((id) => !cardioPlan(n + 1).includes(id)));
-    assert.equal(locate(2, 600, undefined, order), undefined);
-    const sets = recordSets(2, 600, [], order).slice(1);
+    assert.equal(locate(2, 580, undefined, order), undefined);
+    const sets = recordSets(2, 580, [], order).slice(1);
     assert.deepEqual(
       sets.map((s) => s.exerciseId),
       order,
@@ -199,7 +213,7 @@ test("Utfall byter sida och tidig vila loggas på rätt övning", () => {
   const at = start + 25,
     recovery = locate(2, at, undefined, order)!.recovery;
   assert.equal(locate(2, at, recovery, order)?.left, 35);
-  const set = recordSets(2, 600, [{ at, recovery }], order).find(
+  const set = recordSets(2, 580, [{ at, recovery }], order).find(
     (s) => s.exerciseId === 44,
   )!;
   assert.deepEqual(

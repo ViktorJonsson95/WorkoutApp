@@ -1,6 +1,6 @@
 # 10 Minutes
 
-10 Minutes är en svensk träningsapp för mobilen. Välj ett tiominuterspass, följ de animerade övningarna och låt timern hålla reda på arbete, vila och sidbyten.
+10 Minutes är en svensk träningsapp för mobilen. Välj ett pass på 9 minuter och 40 sekunder, följ de animerade övningarna och låt timern hålla reda på arbete, vila och sidbyten.
 
 ![10 Minutes](docs/portfolio-preview.webp)
 
@@ -11,7 +11,7 @@
 Appen föreslår nästa pass i turordningen **Styrka A → Styrka B → Kondition**. Du kan också välja pass själv.
 
 1. Börja med en minuts uppvärmning.
-2. Följ nio intervaller med 40 sekunders arbete och 20 sekunders vila. Du kan gå till vila tidigare om du behöver det.
+2. Följ nio intervaller med 40 sekunders arbete och 20 sekunders vila mellan intervallerna. Under vilan ser du nästa övning. Passet slutar direkt efter sista arbetsintervallet. Du kan gå till vila tidigare om du behöver det.
 3. Betygsätt passet och avsluta eller fortsätt med ett extrapass eller fem minuters stretching.
 
 I konditionspassen varierar övningarna mellan passen. Övningsbiblioteket visar rörelserna med animationer och korta svenska instruktioner.

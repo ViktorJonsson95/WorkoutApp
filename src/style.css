@@ -327,6 +327,14 @@ input {
 .stage.rest {
   background: #dbf1f0;
 }
+.stage .upNext {
+  margin: 24px 0 6px;
+  font-weight: bold;
+}
+.rest h3 {
+  margin: 0;
+  font-size: clamp(24px, 6vw, 34px);
+}
 .rest .tag {
   background: #f4fffc;
 }

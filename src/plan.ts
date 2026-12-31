@@ -55,15 +55,10 @@ export function sequence(p: number, order = plans[p]): Step[] {
   return [
     { id: 0, seconds: 60, label: "Gå på stället" },
     ...order.flatMap((id, i) => [
+      ...(i > 0 ? [{ id, seconds: 20, label: "Vila", rest: true }] : []),
       ...(id === 3 || id === 44
         ? ["Vänster", "Höger"].map((label) => ({ id, seconds: 20, label }))
         : [{ id, seconds: 40, label: id === 4 ? "Växla ben" : "Arbete" }]),
-      {
-        id: order[i + 1] ?? id,
-        seconds: 20,
-        label: i === 8 ? "Varva ner" : "Vila",
-        rest: true,
-      },
     ]),
   ];
 }
@@ -82,7 +77,7 @@ export function locate(
         p === 3 || !step.id || step.rest
           ? -1
           : steps.findIndex((s, i) => i > index && s.rest);
-      const current = recovery === restIndex ? recovery : index;
+      const current = recovery >= 0 && recovery === restIndex ? recovery : index;
       const duration = steps
         .slice(index, current + 1)
         .reduce((n, s) => n + s.seconds, 0);
