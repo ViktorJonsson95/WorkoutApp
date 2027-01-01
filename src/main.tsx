@@ -313,7 +313,7 @@ function App({ saved }: { saved: Data }) {
                   <strong>{names[id]}</strong>
                   <small>
                     {!id
-                      ? "1 min"
+                      ? clock(warmups[p].length * 20)
                       : order.filter((n) => n === id).length + " × 40 s"}
                   </small>
                   <ChevronDown />

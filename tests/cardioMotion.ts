@@ -41,7 +41,7 @@ test("Kombinationer har rätt antal slag, steg och knädrag", () => {
   );
 });
 test("Vid utfall med knälyft följer bilden sidbytet i aktivt pass", () => {
-  const start = (rotation.indexOf(44) + 1) * 60;
+  const start = 80 + rotation.indexOf(44) * 60;
   for (const time of [start, start + 20]) {
     const step = locate(2, time, undefined, rotation.slice(0, 9))!.step;
     const cue = stretchCue(step.id, step.label, "");

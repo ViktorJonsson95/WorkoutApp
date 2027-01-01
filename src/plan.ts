@@ -41,9 +41,9 @@ export const plans = [
 ];
 // Use existing animations, but keep the warm-up as exercise 0 in the log.
 export const warmups = [
-  [29, 26, 36],
-  [26, 29, 37],
-  [40, 33, 26],
+  [29, 26, 36, 16],
+  [26, 29, 37, 36],
+  [40, 33, 26, 9],
 ];
 export type Step = {
   warmupMove?: number;
@@ -72,7 +72,7 @@ export function sequence(p: number, order = plans[p]): Step[] {
     }));
   return [
     ...warmups[p].map((warmupMove, i) => ({
-      id: 0, warmupMove, seconds: 20, label: `Uppvärmning · ${i + 1}/3`,
+      id: 0, warmupMove, seconds: 20, label: `Uppvärmning · ${i + 1}/${warmups[p].length}`,
     })),
     ...order.flatMap((id, i) => [
       ...(i > 0 ? [{ id, seconds: 20, label: "Vila", rest: true }] : []),
